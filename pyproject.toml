@@ -1,0 +1,12 @@
+[project]
+name = "pyadadmin"
+version = "0.2.0"
+description = "Active Directory Administration Tool - A collection of utilities for querying and managing Active Directory"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "pywin32>=306",
+]
+
+[project.scripts]
+pyadadmin = "pyadadmin:main"
