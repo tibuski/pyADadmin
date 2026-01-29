@@ -7,6 +7,7 @@ No admin rights and no AD PowerShell required.
 
 import os
 import sys
+import re
 
 try:
     import win32com.client  # provided by pywin32
@@ -157,12 +158,25 @@ def run(input_file="emails.txt", output_file="upns.txt", env_file=".env"):
         print(f"❌ Input file '{input_file}' not found. Create it with one email per line.")
         sys.exit(1)
 
-    # Read emails
+    # Read emails - extract email addresses from each line using regex
+    # Handles formats like:
+    #   user@domain.com
+    #   Doe John user@domain.com
+    #   John Doe <user@domain.com>
+    email_pattern = re.compile(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}')
+    emails = []
+    
     with open(input_file, "r", encoding="utf-8") as f:
-        emails = [line.strip() for line in f if line.strip()]
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#"):
+                # Extract email address from line
+                match = email_pattern.search(line)
+                if match:
+                    emails.append(match.group(0))
 
     if not emails:
-        print(f"❌ No emails found in '{input_file}'")
+        print(f"❌ No email addresses found in '{input_file}'")
         sys.exit(1)
 
     # Discover base DN once

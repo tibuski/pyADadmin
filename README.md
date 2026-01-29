@@ -30,6 +30,13 @@ uv run python pyadadmin.py mail2upns
 uv run python pyadadmin.py mail2upns -i input.txt -o output.txt
 ```
 
+Automatically extracts email addresses from lines containing names and emails:
+```
+user@domain.com
+Doe John user@domain.com
+John Doe <user@domain.com>
+```
+
 LDAP filter: `(|(mail=X)(proxyAddresses=SMTP:X)(proxyAddresses=smtp:X))`
 
 Optional `.env` configuration:
