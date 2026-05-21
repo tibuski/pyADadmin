@@ -7,6 +7,7 @@ Active Directory administration utilities using ADSI/COM via pywin32. Queries ru
 - `mail2upns` - Convert email addresses to UPNs
 - `group2upns` - Extract UPNs from AD group membership
 - `names2upns` - Convert display names to UPNs (searches all configured domains)
+- `checkaccount` - Show account details for a user by `sAMAccountName`, UPN, or email
 
 ## Setup
 
@@ -77,6 +78,29 @@ Search strategies (in order):
 
 Stops at first match across domains. Reports multiple matches if found.
 
+### checkaccount
+
+Query one user by `sAMAccountName`, `userPrincipalName`, or email address.
+
+```powershell
+uv run python pyadadmin.py checkaccount jdoe
+uv run python pyadadmin.py checkaccount john.doe@contoso.com
+```
+
+Search behavior:
+1. If input contains `@`, search `userPrincipalName`, `mail`, and `proxyAddresses`
+2. Otherwise search exact `sAMAccountName`
+3. Search default domain plus all domains from `DOMAIN_MAPPINGS`
+
+Output fields:
+- `Display name`
+- `Full name`
+- `UPN`
+- `Emails` (`mail` + SMTP values from `proxyAddresses`)
+- `Account` (`Active`, `Disabled`, or `UNKNOWN`)
+- `Password` (`Not expired`, `Expired`, `Not expired (never expires)`, or `Unknown`)
+- `DN`
+
 ## Implementation
 
 - ADSI/COM queries via pywin32
@@ -98,7 +122,8 @@ Stops at first match across domains. Reports multiple matches if found.
 commands/
 ├── mail2upns.py    - LDAP filter: mail/proxyAddresses
 ├── group2upns.py   - Group lookup + member DN resolution
-└── names2upns.py   - LDAP filter: displayName/cn/name/sAMAccountName
+├── names2upns.py   - LDAP filter: displayName/cn/name/sAMAccountName
+└── checkaccount.py - Exact account lookup + status decoding
 ```
 
 ## Requirements

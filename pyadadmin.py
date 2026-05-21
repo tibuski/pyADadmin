@@ -202,6 +202,17 @@ def main():
         default=".env",
         help="Path to .env file for configuration. Default: .env"
     )
+
+    # checkaccount command
+    checkaccount_parser = subparsers.add_parser(
+        "checkaccount",
+        help="Query AD account details by samAccountName, UPN, or email",
+        description="Display core account information for a user in Active Directory"
+    )
+    checkaccount_parser.add_argument(
+        "identifier",
+        help="sAMAccountName, userPrincipalName, or email address"
+    )
     
     # Parse arguments - show help if no command provided
     if len(sys.argv) == 1:
@@ -231,6 +242,11 @@ def main():
             input_file=args.input,
             output_file=args.output,
             env_file=args.env
+        )
+    elif args.command == "checkaccount":
+        from commands import checkaccount
+        checkaccount.run(
+            identifier=args.identifier
         )
 
 
